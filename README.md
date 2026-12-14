@@ -16,7 +16,29 @@ Abra <http://127.0.0.1:8787> no navegador. Para encerrar, use `Ctrl+C` no termin
 
 A primeira execução cria as tabelas vazias. Cadastre seus cartões e lançamentos pela interface. Os dados são persistidos em `.local/contas.sqlite` e reaparecem quando o servidor é iniciado novamente.
 
-O servidor local atende exclusivamente no próprio computador e usa uma identidade local única. Para usar outra porta, configure a variável de ambiente `PORT`. Para escolher outra pasta de dados, configure `CONTAS_DATA_DIR`.
+Por padrão, o servidor atende exclusivamente no próprio computador e usa uma identidade local única. Para escolher outra pasta de dados, configure `CONTAS_DATA_DIR`.
+
+### Configurar acesso pela rede
+
+Copie `.env.example` para `.env` na raiz do projeto. O servidor carrega esse arquivo automaticamente, sem dependências adicionais. Variáveis já definidas no ambiente têm prioridade sobre o arquivo. Reinicie o servidor após alterar a configuração.
+
+Para um servidor com IP `192.168.2.33`, use:
+
+```dotenv
+HOST=0.0.0.0
+PORT=8787
+ALLOWED_HOSTS=localhost:8787,127.0.0.1:8787,192.168.2.33:8787
+```
+
+Abra `http://192.168.2.33:8787` nos outros dispositivos. A rede precisa permitir a comunicação entre os dispositivos e o firewall do servidor precisa permitir a porta configurada.
+
+- `HOST` define o endereço em que o servidor escuta. O padrão é `127.0.0.1`; `0.0.0.0` permite conexões por todas as interfaces IPv4.
+- `PORT` define a porta, com padrão `8787`.
+- `ALLOWED_HOSTS` lista os valores aceitos no cabeçalho HTTP `Host`, separados por vírgula, sem protocolo ou caminho. A comparação é exata, incluindo a porta quando presente. Na ausência dessa variável, são aceitos `localhost:PORT` e `127.0.0.1:PORT`, usando a porta configurada.
+
+`ALLOWED_HOSTS` contém os endereços usados para acessar o servidor, não os IPs de origem dos clientes. Não é necessário cadastrar cada dispositivo e não há suporte a CIDR nessa lista. Por exemplo, um cliente `192.168.3.x` pode acessar o servidor `192.168.2.33` se houver comunicação permitida entre as redes.
+
+Todos os clientes compartilham o mesmo planejamento financeiro, sem login. O `.env` é ignorado pelo Git; `.env.example` contém apenas um modelo de configuração. Sem `.env` ou variáveis no ambiente, o acesso continua restrito ao próprio computador.
 
 ## Dados e backup
 
